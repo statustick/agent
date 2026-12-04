@@ -27,7 +27,14 @@ const fn setting(name: &'static str, kind: &'static str, default: &'static str, 
 
 /// Every variable the agent reads, in the order of the table. Markdown, one line each.
 const SETTINGS: &[Setting] = &[
-    setting("STATUSTICK_TOKEN", "text", "none (required)", "any", "The agent's token, from its page in StatusTick."),
+    setting("STATUSTICK_TOKEN", "text", "none (required)", "any", "The agent's token, from its page in StatusTick. Wins over a token kept from enrollment."),
+    setting(
+        "STATUSTICK_ENROLL_CODE",
+        "text",
+        "none",
+        "any",
+        "Instead of `STATUSTICK_TOKEN`: a single-use enrollment code (1 hour). On first start the agent trades it for its token and keeps the token in `STATUSTICK_BUFFER_DIR` (owner-only); later starts use the kept token. Needs `STATUSTICK_BUFFER_DIR` on a volume.",
+    ),
     setting(
         "STATUSTICK_URL",
         "URL",

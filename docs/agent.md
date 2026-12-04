@@ -81,7 +81,8 @@ Use the [Helm chart](../charts/statustick-agent/README.md); one release is one a
 <!-- settings:start -->
 | Variable | Type | Default | Values | What it does |
 | -- | -- | -- | -- | -- |
-| `STATUSTICK_TOKEN` | text | none (required) | any | The agent's token, from its page in StatusTick. |
+| `STATUSTICK_TOKEN` | text | none (required) | any | The agent's token, from its page in StatusTick. Wins over a token kept from enrollment. |
+| `STATUSTICK_ENROLL_CODE` | text | none | any | Instead of `STATUSTICK_TOKEN`: a single-use enrollment code (1 hour). On first start the agent trades it for its token and keeps the token in `STATUSTICK_BUFFER_DIR` (owner-only); later starts use the kept token. Needs `STATUSTICK_BUFFER_DIR` on a volume. |
 | `STATUSTICK_URL` | URL | `https://agent.statustick.com` | `https`; `http` for `localhost`, `*.localhost` and `127.0.0.1` | Where the agent connects. |
 | `STATUSTICK_CONCURRENCY` | whole number | `5` | 1 to 50 | Checks at the same time. Overrides "Max checks" in the dashboard. |
 | `STATUSTICK_ALLOW` | list | none | address ranges, single addresses, host names and `*.` subdomain wildcards, for example `10.0.0.0/8,192.168.1.20,*.corp.example` | Only check these targets; others fail without being tried. See "Target rules". |

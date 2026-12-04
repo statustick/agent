@@ -1,5 +1,11 @@
-{{- $secret := required "existingSecret.name is required: create a Secret with the location token and name it here" .Values.existingSecret.name }}
+{{- $secret := .Values.existingSecret.name }}
+{{- if not (or $secret .Values.enrollCode) }}
+{{- fail "existingSecret.name or enrollCode is required: create a Secret with the agent's token and name it here, or set the enrollment code" }}
+{{- end }}
 {{- $persistent := .Values.buffer.persistence.enabled }}
+{{- if and .Values.enrollCode (not $secret) (not $persistent) }}
+{{- fail "enrollCode needs buffer.persistence.enabled=true: the agent keeps its token on that volume" }}
+{{- end }}
 {{- if gt (int .Values.replicaCount) 1 }}
 {{- fail "replicaCount must be 1: one release is one agent with its own token, and a second pod with the same token would stop the first. For a second agent, install the chart again with that agent's token." }}
 {{- end }}
@@ -86,11 +92,16 @@ spec:
               protocol: TCP
             {{- end }}
           env:
+            {{- if $secret }}
             - name: STATUSTICK_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: {{ $secret }}
                   key: {{ .Values.existingSecret.key }}
+            {{- else }}
+            - name: STATUSTICK_ENROLL_CODE
+              value: {{ .Values.enrollCode | quote }}
+            {{- end }}
             - name: STATUSTICK_URL
               value: {{ .Values.statustick.url | quote }}
             - name: STATUSTICK_INSTALL

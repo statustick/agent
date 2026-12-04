@@ -24,6 +24,7 @@ The agent runs inside your network and takes check definitions from StatusTick. 
 | Database credentials | A job can only name variables that start with `STATUSTICK_SECRET_`. A secret with a `_HOSTS` list is only sent to those hosts. Custom queries run read-only and are rolled back. Passwords are removed from error texts. | `database.rs` `reads_secrets_only_from_statustick_secret_variables_and_their_hosts`; `contract.rs` `databases_log_in_run_the_read_only_query_and_report_failures_with_their_codes` |
 | Offline buffer on disk | Only with `STATUSTICK_BUFFER_DIR`. Files are mode `0600`. Database passwords and MCP auth headers are never written. The buffer has a size limit. | `buffer.rs` `never_writes_a_password_or_auth_header_value_to_disk` |
 | Browser script reaching other hosts | Each run's browser goes through a proxy that applies the target rules. In the script's Node process, a guard refuses every connection, DNS lookup and UDP socket except to that proxy, and refuses listening. | `browser.rs` `refuses_cloud_metadata_and_targets_outside_statustick_allow`; `sandbox/test/guard.test.ts` |
+| Token seen by the installer or an AI agent | With `STATUSTICK_ENROLL_CODE` the installer only sees a single-use code that expires after an hour; the agent trades it for its token and keeps the token in a file only its user can read. A leaked used code is worthless; if someone else uses it first, this agent cannot enroll and says so. | `enroll.rs` tests |
 | Browser script reading the agent's token | Each run starts with an empty environment and runs as its own user (`run1` to `run8`). The kernel keeps it away from the agent's environment, files and other runs. After the run, all its processes and files are removed. | `browser.rs` `runs_as_a_run_user_without_the_agent_environment`; `scripts/agent-isolation.sh` |
 | MCP auth header | Sent only to the job's URL. Never logged, put in a result or written to disk. | `mcp.rs` `checks_the_request_without_quoting_the_auth_value` |
 | Heartbeat relay | Off by default. It only forwards tokens on the list StatusTick sent, which holds hashes, not tokens. It has a rate limit per address, a 10 KB body limit and short timeouts. | `relay.rs`; `contract.rs` `answers_health_relays_listed_pings_and_serves_only_its_own_metric_names` |
@@ -39,7 +40,7 @@ The chart runs as user `10001` with a read-only root, `RuntimeDefault` seccomp a
 ## Known limits
 
 - The guard in a browser script's process is not a kernel boundary: a script reaching Playwright's internals could bypass the proxy. Turn browser runs off on agents that should never run a script.
-- Where the container doesn't allow switching users, browser runs share the agent's user and could read its token. The agent logs this at start.
+- Where the container doesn't allow switching users, browser runs share the agent's user and could read its token (also the kept enrollment token file). The agent logs this at start.
 - The relay port has no authentication beyond the ping token. Keep it on an internal network.
 - `jobs.json` in the buffer folder holds HTTP headers and bodies of repeated checks, which can contain API keys. Keep the folder private.
 - A secret without a `_HOSTS` list can be sent to another host by a compromised StatusTick. Use a list for every secret, and `STATUSTICK_REQUIRE_SECRET_HOSTS=true`.
