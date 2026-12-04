@@ -34,7 +34,8 @@ What each setting does: [the agent guide](https://github.com/statustick/agent/bl
 | `imagePullSecrets` | `[]` | Pull secrets for a mirrored image. |
 | `nameOverride` | none | Replaces the chart name in resource names. |
 | `fullnameOverride` | none | Replaces the full resource name. |
-| `existingSecret.name` | none (required) | The Secret with the location token. |
+| `enrollCode` | none | Instead of `existingSecret`: a single-use enrollment code (1 hour). The agent trades it for its token on first start |
+| `existingSecret.name` | none (required unless `enrollCode`) | The Secret with the location token. |
 | `existingSecret.key` | `token` | The key in that Secret. |
 | `statustick.url` | `https://agent.statustick.com` | `STATUSTICK_URL`. |
 | `statustick.concurrency` | unset (the dashboard's setting, `5` by default) | `STATUSTICK_CONCURRENCY`: checks at the same time, 1 to 50. Set here, it wins over the agent's "Max checks" in the dashboard. |

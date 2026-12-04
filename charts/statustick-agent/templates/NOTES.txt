@@ -1,4 +1,4 @@
-One StatusTick agent started for {{ .Values.statustick.url }}, token from Secret "{{ .Values.existingSecret.name }}" (key "{{ .Values.existingSecret.key }}").
+One StatusTick agent started for {{ .Values.statustick.url }}, {{ if .Values.existingSecret.name }}token from Secret "{{ .Values.existingSecret.name }}" (key "{{ .Values.existingSecret.key }}"){{ else }}enrolling with its code; the token is kept on the buffer volume{{ end }}.
 
 The release is one agent of the location; its page shows the pod name as Host. Logs:
 

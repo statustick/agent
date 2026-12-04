@@ -10,6 +10,7 @@ mod database;
 #[cfg(test)]
 mod docs;
 mod doctor;
+mod enroll;
 mod jobs;
 mod kubernetes;
 mod machine;
@@ -65,6 +66,7 @@ async fn main() {
     if args.first().map(String::as_str) == Some("doctor") {
         doctor(&args[1..], &env).await;
     }
+    let env = enroll::with_token(env).await.unwrap_or_else(|message| cannot_start(&message));
     let config = config::read_config(&env).unwrap_or_else(|message| cannot_start(&message));
     let kubernetes = if config.settings.discovery {
         Some(

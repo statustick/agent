@@ -22,9 +22,13 @@ fullnameOverride: ""
 
 # The location token, from a Secret you create (the chart never holds it):
 #   kubectl create secret generic statustick-agent --from-literal=token='sta_live_…'
+# -- Instead of `existingSecret`: a single-use enrollment code (1 hour). The agent trades it for its token on first start
+# and keeps the token on the buffer volume, so `buffer.persistence.enabled` must be true.
+enrollCode: ""
+
 existingSecret:
   # -- The Secret with the location token.
-  # @default -- none (required)
+  # @default -- none (required unless `enrollCode`)
   name: ""
   # -- The key in that Secret.
   key: token

@@ -23,6 +23,12 @@ times are ISO-8601, durations milliseconds. `GET /health` answers `200 ok` witho
 | 413 | `payload_too_large` | Over 256 KB (20 MB for an artifact) |
 | 503 | `unavailable` | Retry with backoff |
 
+## Enroll
+
+`POST /v1/enroll` with `{"code":"sta_enroll_…"}` and no `Authorization`, only when `STATUSTICK_ENROLL_CODE` is set and
+no token is kept yet. Answers `{"token":"sta_live_…"}` once; a used, expired or unknown code is `401`. The agent keeps
+the token in `STATUSTICK_BUFFER_DIR` and never calls this again.
+
 ## Connect
 
 `POST /v1/connect` at start and after `agent.unauthorized`. All fields optional: `hostName`, `os`, `arch`,

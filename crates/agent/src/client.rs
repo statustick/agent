@@ -164,9 +164,11 @@ impl Client {
         let mut request = self
             .http
             .request(method, format!("{}{path}", self.base_url))
-            .header("Authorization", format!("Bearer {}", self.token))
             .header("Agent-Version", VERSION)
             .header("User-Agent", format!("StatusTick-Agent/{VERSION}"));
+        if !self.token.is_empty() {
+            request = request.header("Authorization", format!("Bearer {}", self.token));
+        }
         if let Some(id) = agent_id {
             request = request.header("Agent-Id", id);
         }
@@ -222,6 +224,11 @@ impl Client {
         }
         let text = response.text().await.map_err(|error| CallError::Network { description: network_error(&error), proxy_status: None })?;
         serde_json::from_str(&text).map_err(|error| CallError::Network { description: error.to_string(), proxy_status: None })
+    }
+
+    /// Trades a single-use enrollment code for the agent's token; the only call made without a token.
+    pub async fn enroll(&self, code: &str) -> Result<Value, CallError> {
+        self.call(reqwest::Method::POST, "/v1/enroll", Some(&json!({ "code": code })), CALL_TIMEOUT).await
     }
 
     pub async fn connect(&self, request: &Value) -> Result<Value, CallError> {

@@ -742,7 +742,7 @@ pub fn memory_warnings(memory_bytes: u64, shm_bytes: Option<u64>, browser_runs: 
 }
 
 pub async fn run_doctor(options: &Options, env: &Env) -> (bool, String) {
-    let token = read_token(env_value(env, "STATUSTICK_TOKEN"), "STATUSTICK_TOKEN").unwrap_or_default();
+    let token = read_token(env_value(env, "STATUSTICK_TOKEN"), "STATUSTICK_TOKEN").ok().or_else(|| crate::enroll::saved_token(env)).unwrap_or_default();
     let mut hidden: Hidden = Vec::new();
     let mut steps = vec![token_step(&token)];
     let base_url = read_url(env_value(env, "STATUSTICK_URL"), "STATUSTICK_URL");
